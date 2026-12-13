@@ -111,7 +111,7 @@
   <div class="box">
     <h2>📋 참가 팀 순서 · 투표 제어 · 대리/보정 표 추가</h2>
     <p style="font-size:0.86rem; color:#cde0d3; margin-top:0;">
-      투표 미참여 인원 보정 시 아래 <strong>+ O / + △ / + X</strong> 버튼을 누르면 해당 표와 참여 인원수(+1명)가 함께 합산됩니다.
+      투표 미참여 인원 보정 시 아래 <strong>+ 최고에요 / + 좋아요 / + 귀여워요</strong> 버튼을 누르면 해당 표와 참여 인원수(+1명)가 함께 합산됩니다.
     </p>
     <div id="team-list"></div>
   </div>
@@ -222,7 +222,7 @@
             <div>
               <strong style="font-size:1.15rem; color:#ffd400;">${idx + 1}순서. ${team.name}</strong>
               <div class="score-preview">
-                득표: O(${o}) / △(${tri}) / X(${x}) · 총 <strong>${totalVoters}명</strong> 참여
+                득표: 최고에요(${o}) / 좋아요(${tri}) / 귀여워요(${x}) · 총 <strong>${totalVoters}명</strong> 참여
                 → <span class="score-total">현재 ${totalScore}점</span>
               </div>
             </div>
@@ -237,9 +237,9 @@
           <div class="adjust-bar">
             <span>➕ 표 & 인원수(+1명) 직접 추가:</span>
             <div style="display:flex; gap:6px;">
-              <button class="btn-vote-add add-o" onclick="addVoteCount('${team.id}', 'O')">+ O (${POINTS.O}점)</button>
-              <button class="btn-vote-add add-tri" onclick="addVoteCount('${team.id}', 'TRI')">+ △ (${POINTS.TRI}점)</button>
-              <button class="btn-vote-add add-x" onclick="addVoteCount('${team.id}', 'X')">+ X (${POINTS.X}점)</button>
+              <button class="btn-vote-add add-o" onclick="addVoteCount('${team.id}', 'O')">+ 최고에요 (${POINTS.O}점)</button>
+              <button class="btn-vote-add add-tri" onclick="addVoteCount('${team.id}', 'TRI')">+ 좋아요 (${POINTS.TRI}점)</button>
+              <button class="btn-vote-add add-x" onclick="addVoteCount('${team.id}', 'X')">+ 귀여워요 (${POINTS.X}점)</button>
             </div>
           </div>
         `;

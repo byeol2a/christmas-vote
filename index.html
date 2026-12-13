@@ -114,7 +114,7 @@
       height: clamp(96px, 16dvh, 122px);
       border: 3px solid #ffd400;
       border-radius: 18px;
-      font-size: clamp(2.3rem, 9vw, 2.8rem);
+      font-size: clamp(1.3rem, 5.2vw, 1.65rem);
       font-weight: 900;
       cursor: pointer;
       transition: transform 0.08s;
@@ -123,19 +123,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-shadow: 0 3px 0 rgba(0,0,0,0.35);
-      padding: 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      padding: 0 4px;
+      word-break: keep-all;
     }
     .vote-btn:active {
       transform: translateY(4px) scale(0.95);
     }
-    .vote-btn span {
-      font-size: clamp(0.8rem, 3.2vw, 0.92rem);
-      font-weight: 700;
-      margin-top: 4px;
-      background: rgba(0,0,0,0.28);
-      padding: 2px 9px;
-      border-radius: 10px;
+    .vote-btn .btn-icon {
+      font-size: clamp(1.5rem, 6vw, 1.9rem);
+      margin-bottom: 6px;
+      line-height: 1;
     }
     .btn-o { background: linear-gradient(180deg, #e61c1c 0%, #a30000 100%); box-shadow: 0 5px 0 #660000; }
     .btn-tri { background: linear-gradient(180deg, #ffae00 0%, #cc7a00 100%); box-shadow: 0 5px 0 #804d00; }
@@ -174,9 +172,9 @@
         <h1>무대는 어떠셨나요?</h1>
         <p>아래 버튼을 눌러 감동의 점수를 주세요!</p>
         <div class="btn-group">
-          <button class="vote-btn btn-o" onclick="submitVote('O')">O<span>최고예요</span></button>
-          <button class="vote-btn btn-tri" onclick="submitVote('TRI')">△<span>좋아요</span></button>
-          <button class="vote-btn btn-x" onclick="submitVote('X')">X<span>아쉬워요</span></button>
+          <button class="vote-btn btn-o" onclick="submitVote('O')"><span class="btn-icon">🏆</span>최고에요</button>
+          <button class="vote-btn btn-tri" onclick="submitVote('TRI')"><span class="btn-icon">👏</span>좋아요</button>
+          <button class="vote-btn btn-x" onclick="submitVote('X')"><span class="btn-icon">🥰</span>귀여워요</button>
         </div>
       </div>
 
