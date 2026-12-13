@@ -2,97 +2,194 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>성탄전야제 SEONGMAN 2026 FAMILY</title>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-    * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 16px;
-      background: radial-gradient(circle at top, #0f4224 0%, #062111 100%);
+    * {
+      box-sizing: border-box;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh; /* 모바일 주소창을 제외한 실제 화면 높이에 딱 맞춤 */
+      overflow: hidden; /* 불필요한 스크롤 차단 */
+      background: radial-gradient(circle at top, #0f4224 0%, #051c0e 100%);
       color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 100vh; text-align: center;
     }
+    .app-container {
+      width: 100%;
+      max-width: 430px; /* 모바일 표준 폭 고정 */
+      height: 100%;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    /* 상단 원본 로고 영역 (화면 높이에 맞춰 유연하게 조절) */
     .logo-wrap {
-      width: 100%; max-width: 340px; margin-bottom: 14px;
-      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.5));
+      flex: 0 1 auto;
+      width: 78%;
+      max-width: 290px;
+      max-height: 30dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0 10px;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
     }
-    .logo-wrap img { width: 100%; height: auto; display: block; }
+    .logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    /* 하단 마퀴 전구 투표 카드 */
     .marquee-card {
+      flex: 1 0 auto;
+      width: 100%;
+      max-height: 62dvh;
       background: #0a2e18;
-      border: 4px solid #ffd400;
-      box-shadow: 0 0 0 4px #061f10, 0 12px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(255, 212, 0, 0.15);
+      border: 3.5px solid #ffd400;
+      box-shadow: 0 0 0 3.5px #061f10, 0 10px 25px rgba(0,0,0,0.6), inset 0 0 18px rgba(255, 212, 0, 0.15);
       border-radius: 24px;
-      padding: 26px 18px;
-      width: 100%; max-width: 420px;
-      position: relative;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: auto;
+    }
+    .view-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
     .team-pill {
       display: inline-block;
       background: linear-gradient(180deg, #ff2a2a 0%, #b80000 100%);
       border: 2px solid #ffd400;
-      color: #fff; font-weight: 900; font-size: 1.25rem;
-      padding: 6px 22px; border-radius: 50px;
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 4.5vw, 1.3rem);
+      padding: 6px 22px;
+      border-radius: 50px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.4);
       margin-bottom: 12px;
     }
     h1 {
-      font-size: 1.65rem; margin: 8px 0; color: #ffd400;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6); word-break: keep-all;
+      font-size: clamp(1.45rem, 6vw, 1.75rem);
+      margin: 4px 0 8px;
+      color: #ffd400;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      word-break: keep-all;
+      line-height: 1.25;
     }
     p {
-      font-size: 1.05rem; line-height: 1.5; color: #f1f5f2;
-      margin: 8px 0 0; word-break: keep-all;
+      font-size: clamp(0.95rem, 4vw, 1.08rem);
+      line-height: 1.48;
+      color: #f1f5f2;
+      margin: 0;
+      word-break: keep-all;
     }
-    .btn-group { display: flex; gap: 10px; margin-top: 22px; justify-content: center; }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 20px;
+      justify-content: center;
+    }
     .vote-btn {
-      flex: 1; height: 115px; border: 3px solid #ffd400; border-radius: 18px;
-      font-size: 2.8rem; font-weight: 900; cursor: pointer;
-      transition: transform 0.1s; color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      flex: 1;
+      height: clamp(96px, 16dvh, 122px);
+      border: 3px solid #ffd400;
+      border-radius: 18px;
+      font-size: clamp(2.3rem, 9vw, 2.8rem);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-shadow: 0 3px 0 rgba(0,0,0,0.35);
+      padding: 0;
     }
-    .vote-btn:active { transform: translateY(4px) scale(0.96); }
+    .vote-btn:active {
+      transform: translateY(4px) scale(0.95);
+    }
     .vote-btn span {
-      font-size: 0.9rem; font-weight: 700; margin-top: 4px;
-      background: rgba(0,0,0,0.25); padding: 2px 10px; border-radius: 10px;
+      font-size: clamp(0.8rem, 3.2vw, 0.92rem);
+      font-weight: 700;
+      margin-top: 4px;
+      background: rgba(0,0,0,0.28);
+      padding: 2px 9px;
+      border-radius: 10px;
     }
-    .btn-o { background: linear-gradient(180deg, #e61c1c 0%, #a30000 100%); box-shadow: 0 6px 0 #660000; }
-    .btn-tri { background: linear-gradient(180deg, #ffae00 0%, #cc7a00 100%); box-shadow: 0 6px 0 #804d00; }
-    .btn-x { background: linear-gradient(180deg, #1e824c 0%, #0f4d2b 100%); box-shadow: 0 6px 0 #072916; }
+    .btn-o { background: linear-gradient(180deg, #e61c1c 0%, #a30000 100%); box-shadow: 0 5px 0 #660000; }
+    .btn-tri { background: linear-gradient(180deg, #ffae00 0%, #cc7a00 100%); box-shadow: 0 5px 0 #804d00; }
+    .btn-x { background: linear-gradient(180deg, #1e824c 0%, #0f4d2b 100%); box-shadow: 0 5px 0 #072916; }
+    
     .hidden { display: none !important; }
-    .done-badge { font-size: 3.5rem; margin-bottom: 6px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); }
+    .done-badge {
+      font-size: clamp(3rem, 11vw, 3.8rem);
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+
+    /* 세로가 짧은 구형 스마트폰 대응 */
+    @media (max-height: 640px) {
+      .logo-wrap { max-height: 24dvh; width: 65%; }
+      .marquee-card { padding: 16px 14px; }
+      .btn-group { margin-top: 14px; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="logo-wrap">
-    <img src="./title.png" alt="성탄전야제 SEONGMAN 2026 FAMILY">
-  </div>
-
-  <div class="marquee-card">
-    <div id="status-view">
-      <div id="status-pill" class="team-pill hidden">영아부</div>
-      <h1 id="status-title">잠시만 기다려주세요</h1>
-      <p id="status-desc">은혜로운 성탄 전야제가 곧 시작됩니다.</p>
+  <div class="app-container">
+    <!-- 원본 타이틀 로고 고정 출력 -->
+    <div class="logo-wrap">
+      <img src="./title.png" alt="성탄전야제 SEONGMAN 2026 FAMILY">
     </div>
 
-    <div id="voting-view" class="hidden">
-      <div id="vote-team-name" class="team-pill">영아부</div>
-      <h1>무대는 어떠셨나요?</h1>
-      <p>아래 버튼을 눌러 감동의 점수를 주세요!</p>
-      <div class="btn-group">
-        <button class="vote-btn btn-o" onclick="submitVote('O')">O<span>최고예요</span></button>
-        <button class="vote-btn btn-tri" onclick="submitVote('TRI')">△<span>좋아요</span></button>
-        <button class="vote-btn btn-x" onclick="submitVote('X')">X<span>아쉬워요</span></button>
+    <!-- 하단 모바일 프레임 맞춤 카드 -->
+    <div class="marquee-card">
+      <div id="status-view" class="view-box">
+        <div id="status-pill" class="team-pill hidden">영아부</div>
+        <h1 id="status-title">잠시만 기다려주세요</h1>
+        <p id="status-desc">은혜로운 성탄 전야제가 곧 시작됩니다.</p>
       </div>
-    </div>
 
-    <div id="voted-view" class="hidden">
-      <div class="done-badge">🎄</div>
-      <h1>투표가 완료되었습니다!</h1>
-      <p>소중한 마음이 집계되었습니다.<br>앞의 전광판과 다음 무대를 기대해 주세요!</p>
+      <div id="voting-view" class="view-box hidden">
+        <div id="vote-team-name" class="team-pill">영아부</div>
+        <h1>무대는 어떠셨나요?</h1>
+        <p>아래 버튼을 눌러 감동의 점수를 주세요!</p>
+        <div class="btn-group">
+          <button class="vote-btn btn-o" onclick="submitVote('O')">O<span>최고예요</span></button>
+          <button class="vote-btn btn-tri" onclick="submitVote('TRI')">△<span>좋아요</span></button>
+          <button class="vote-btn btn-x" onclick="submitVote('X')">X<span>아쉬워요</span></button>
+        </div>
+      </div>
+
+      <div id="voted-view" class="view-box hidden">
+        <div class="done-badge">🎄</div>
+        <h1>투표가 완료되었습니다!</h1>
+        <p>소중한 마음이 집계되었습니다.<br>앞의 전광판과 다음 무대를 기대해 주세요!</p>
+      </div>
     </div>
   </div>
 
