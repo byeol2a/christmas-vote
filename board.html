@@ -55,23 +55,31 @@
       box-shadow: 0 0 20px rgba(255, 212, 0, 0.3);
     }
     .team-row.rank-1 {
-      background: linear-gradient(90deg, rgba(255, 212, 0, 0.32) 0%, rgba(230, 28, 28, 0.25) 100%);
+      background: linear-gradient(90deg, rgba(255, 212, 0, 0.34) 0%, rgba(230, 28, 28, 0.25) 100%);
       border: 3px solid #ffd400;
       transform: scale(1.03);
+      box-shadow: 0 0 24px rgba(255, 212, 0, 0.35);
     }
     .left-info { display: flex; align-items: center; gap: 20px; }
     .order-badge {
-      width: 50px; height: 50px; border-radius: 50%;
+      width: 52px; height: 52px; border-radius: 50%;
       background: #14522d; border: 2px solid #ffd400; color: #ffd400;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.5rem; font-weight: 900;
     }
-    .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; }
+    .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; font-size: 1.7rem; }
     .team-name { font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
     .award-tag {
-      display: inline-block; margin-left: 10px; font-size: 1rem; font-weight: 800;
-      background: #ffd400; color: #5c0000; padding: 4px 12px; border-radius: 20px;
-      vertical-align: middle;
+      display: inline-block; margin-left: 12px; font-size: 1rem; font-weight: 900;
+      background: #ffd400; color: #5c0000; padding: 4px 14px; border-radius: 20px;
+      vertical-align: middle; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .top1-crown-tag {
+      display: inline-block; margin-left: 12px; font-size: 1.05rem; font-weight: 900;
+      background: linear-gradient(180deg, #ffe600 0%, #ffae00 100%);
+      color: #6b0000; padding: 5px 14px; border-radius: 20px;
+      vertical-align: middle; border: 2px solid #fff;
+      box-shadow: 0 3px 10px rgba(255, 212, 0, 0.5);
     }
     .right-info { text-align: right; }
     .score-text { font-size: 2.3rem; font-weight: 900; color: #ffd400; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
@@ -125,10 +133,13 @@
 
     function renderBoard() {
       const banner = document.getElementById('live-banner');
-      const { status, currentTeamId, currentTeamName, revealFinal } = eventState;
+      const { status, currentTeamId, currentTeamName } = eventState;
+      const displayMode = eventState.displayMode || (eventState.revealFinal ? 'REVEAL_ALL' : 'BLIND_TOP1');
 
-      if (revealFinal) {
-        banner.innerText = `🏆 최종 결과 및 특별상 발표! 🏆`;
+      if (displayMode === 'REVEAL_ALL') {
+        banner.innerText = `🏆 최종 점수 및 특별상 발표! 🏆`;
+      } else if (displayMode === 'RANK_ONLY') {
+        banner.innerText = `🎊 전체 순위 및 특별상 발표! 🎊`;
       } else if (status === 'PERFORMING') {
         banner.innerText = `🎵 [${currentTeamName}] 무대 진행 중!`;
       } else if (status === 'VOTING') {
@@ -136,7 +147,7 @@
         const totalVoters = (curr.O || 0) + (curr.TRI || 0) + (curr.X || 0);
         banner.innerText = `🔥 [${currentTeamName}] 투표 중 (${totalVoters}명 참여)`;
       } else if (status === 'CLOSED') {
-        banner.innerText = `✅ [${currentTeamName}] 투표 마감! (점수 비밀 유지 중)`;
+        banner.innerText = `✅ [${currentTeamName}] 투표 마감! (현재 1위는 누구?)`;
       } else {
         banner.innerText = `🎄 THANK YOU FOR YOU 🎄`;
       }
@@ -151,7 +162,16 @@
         return { id, name: info.name, order: info.order, o, tri, x, totalScore, totalCount };
       });
 
-      if (revealFinal) {
+      const eligibleForTop1 = teamList.filter(t => {
+        if (status === 'VOTING' && t.id === currentTeamId) return false;
+        return t.totalCount > 0;
+      });
+      const maxScore = eligibleForTop1.length > 0
+        ? Math.max(...eligibleForTop1.map(t => t.totalScore))
+        : -1;
+
+      const isRankedMode = (displayMode === 'RANK_ONLY' || displayMode === 'REVEAL_ALL');
+      if (isRankedMode) {
         teamList.sort((a, b) => b.totalScore - a.totalScore || a.order - b.order);
       } else {
         teamList.sort((a, b) => a.order - b.order);
@@ -161,20 +181,31 @@
       boardEl.innerHTML = '';
 
       teamList.forEach((team, index) => {
-        const isCurrent = (!revealFinal && team.id === currentTeamId && (status === 'PERFORMING' || status === 'VOTING'));
-        const isRank1 = (revealFinal && index === 0 && team.totalScore > 0);
+        const isCurrentStage = (!isRankedMode && team.id === currentTeamId && (status === 'PERFORMING' || status === 'VOTING'));
+        const isBlindTop1 = (displayMode === 'BLIND_TOP1' && maxScore > 0 && team.totalScore === maxScore && !(status === 'VOTING' && team.id === currentTeamId));
+        const isRankedTop1 = (isRankedMode && index === 0 && team.totalScore > 0);
         
         const row = document.createElement('div');
-        row.className = `team-row ${isCurrent ? 'active-team' : ''} ${isRank1 ? 'rank-1' : ''}`;
+        row.className = `team-row ${isCurrentStage ? 'active-team' : ''} ${(isBlindTop1 || isRankedTop1) ? 'rank-1' : ''}`;
 
-        let badgeText = revealFinal ? `${index + 1}` : `${team.order}`;
-        let awardHtml = revealFinal ? `<span class="award-tag">${AWARD_NAMES[index] || '축복상'}</span>` : '';
+        let badgeText = isRankedMode ? `${index + 1}` : (isBlindTop1 ? '👑' : `${team.order}`);
+        let tagHtml = '';
+        if (isRankedMode) {
+          tagHtml = `<span class="award-tag">${AWARD_NAMES[index] || '축복상'}</span>`;
+        } else if (isBlindTop1) {
+          tagHtml = `<span class="top1-crown-tag">👑 현재 1위</span>`;
+        }
+
         let rightHtml = '';
-
-        if (revealFinal) {
+        if (displayMode === 'REVEAL_ALL') {
           rightHtml = `
             <div class="score-text">${team.totalScore} 점</div>
-            <div class="detail-text">O ${team.o}표 · △ ${team.tri}표 · X ${team.x}표 (총 ${team.totalCount}명)</div>
+            <div class="detail-text">총 ${team.totalCount}명 참여</div>
+          `;
+        } else if (displayMode === 'RANK_ONLY') {
+          rightHtml = `
+            <div class="blind-status">${index + 1}위 · ${AWARD_NAMES[index] || '축복상'}</div>
+            <div class="detail-text">총 ${team.totalCount}명 참여 (점수 비공개)</div>
           `;
         } else {
           if (team.id === currentTeamId && status === 'PERFORMING') {
@@ -182,7 +213,9 @@
           } else if (team.id === currentTeamId && status === 'VOTING') {
             rightHtml = `<div class="blind-status">🔥 실시간 투표 중 (${team.totalCount}명 참여)</div>`;
           } else if (team.totalCount > 0) {
-            rightHtml = `<div class="blind-status">🎁 집계 완료 (총 ${team.totalCount}명 참여!)</div>`;
+            rightHtml = isBlindTop1
+              ? `<div class="blind-status">👑 현재 선두! (${team.totalCount}명 참여)</div>`
+              : `<div class="blind-status">🎁 집계 완료 (${team.totalCount}명 참여)</div>`;
           } else {
             rightHtml = `<div class="waiting-status">무대 대기 중</div>`;
           }
@@ -191,7 +224,7 @@
         row.innerHTML = `
           <div class="left-info">
             <div class="order-badge">${badgeText}</div>
-            <div class="team-name">${team.name}${awardHtml}</div>
+            <div class="team-name">${team.name}${tagHtml}</div>
           </div>
           <div class="right-info">${rightHtml}</div>
         `;

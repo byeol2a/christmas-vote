@@ -6,48 +6,81 @@
   <title>성탄전야제 투표 관리자</title>
   <style>
     * { box-sizing: border-box; font-family: 'Pretendard', sans-serif; }
-    body { margin: 0; padding: 20px; background: #0b2917; color: #fff; max-width: 740px; margin: 0 auto; }
+    body { margin: 0; padding: 16px; background: #0b2917; color: #fff; max-width: 780px; margin: 0 auto; }
     .box {
-      background: #123d23; border: 2px solid #ffd400; padding: 20px;
-      border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); margin-bottom: 20px;
+      background: #123d23; border: 2px solid #ffd400; padding: 18px;
+      border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); margin-bottom: 18px;
     }
-    h2 { margin-top: 0; font-size: 1.25rem; color: #ffd400; border-bottom: 1px solid rgba(255,212,0,0.3); padding-bottom: 10px; }
+    h2 { margin-top: 0; font-size: 1.2rem; color: #ffd400; border-bottom: 1px solid rgba(255,212,0,0.3); padding-bottom: 10px; }
     button {
-      padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-      font-size: 0.9rem; transition: 0.15s;
+      padding: 9px 13px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+      font-size: 0.88rem; transition: 0.12s;
     }
-    button:active { transform: scale(0.96); }
+    button:active { transform: scale(0.95); }
     .btn-gold { background: #ffd400; color: #4a0000; }
+    .btn-blue { background: #2980b9; color: #fff; }
     .btn-green { background: #27ae60; color: #fff; }
     .btn-orange { background: #e67e22; color: #fff; }
     .btn-red { background: #d62828; color: #fff; }
     .btn-gray { background: #4a6b56; color: #fff; }
+    
+    .btn-vote-add {
+      padding: 6px 12px; font-size: 0.85rem; font-weight: 800; color: #fff;
+      border: 1px solid #ffd400; border-radius: 8px;
+    }
+    .add-o { background: #c0392b; }
+    .add-tri { background: #d68910; }
+    .add-x { background: #1e8449; }
+
+    .mode-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .mode-btn.selected { outline: 3px solid #fff; box-shadow: 0 0 12px rgba(255,255,255,0.5); }
+
     .team-item {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      padding: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-bottom: 10px;
-      background: rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-bottom: 12px;
+      background: rgba(0,0,0,0.22);
     }
     .team-item.active { border: 2px solid #ffd400; background: rgba(214, 40, 40, 0.25); }
+    .team-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    .global-status { font-size: 1.1rem; font-weight: bold; color: #ffd400; margin-bottom: 14px; }
-    .score-preview { font-size: 0.85rem; color: #a8d5ba; margin-top: 4px; }
+    .adjust-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: rgba(0,0,0,0.28); padding: 8px 12px; border-radius: 8px; font-size: 0.86rem;
+    }
+    .global-status { font-size: 1.05rem; font-weight: bold; color: #ffd400; margin-bottom: 12px; line-height: 1.4; }
+    .score-preview { font-size: 0.88rem; color: #cde0d3; margin-top: 4px; }
+    .score-total { color: #ffd400; font-weight: 900; font-size: 1rem; }
   </style>
 </head>
 <body>
 
   <div class="box">
-    <h2>🎛️ 현재 행사 진행 상태</h2>
+    <h2>🎛️ 행사 진행 상태 및 전광판 공개 모드</h2>
     <div id="current-status-display" class="global-status">불러오는 중...</div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn-gray" onclick="setGlobalReady()">전체 대기 화면으로 전환 (READY)</button>
-      <button class="btn-gold" onclick="toggleFinalReveal(true)">🏆 최종 결과 및 순위 공개 (전광판 오픈)</button>
-      <button class="btn-gray" onclick="toggleFinalReveal(false)">🔒 전광판 점수 다시 숨기기</button>
+    
+    <div style="margin-bottom: 12px;">
+      <button class="btn-gray" onclick="setGlobalReady()">⏸️ 전체 대기 화면으로 전환 (READY)</button>
+    </div>
+
+    <div style="font-size: 0.9rem; color: #a8d5ba; margin-bottom: 6px;">📺 <strong>전광판 표시 방식 선택:</strong></div>
+    <div class="mode-group">
+      <button id="mode-blind" class="btn-gray mode-btn" onclick="setDisplayMode('BLIND_TOP1')">
+        1️⃣ 점수 비공개 (현재 1위 왕관만 표시)
+      </button>
+      <button id="mode-rank" class="btn-blue mode-btn" onclick="setDisplayMode('RANK_ONLY')">
+        2️⃣ 전체 순위만 나열 (점수 숨김)
+      </button>
+      <button id="mode-all" class="btn-gold mode-btn" onclick="setDisplayMode('REVEAL_ALL')">
+        3️⃣ 전체 순위 + 최종 점수 모두 공개
+      </button>
     </div>
   </div>
 
   <div class="box">
-    <h2>📋 참가 팀 순서 및 무대/투표 제어</h2>
-    <p style="font-size:0.88rem; color:#cde0d3;">▲/▼ 버튼으로 무대 순서를 변경할 수 있습니다. (관리자 화면에서는 실시간 점수가 보입니다)</p>
+    <h2>📋 참가 팀 순서 · 투표 제어 · 대리/보정 표 추가</h2>
+    <p style="font-size:0.86rem; color:#cde0d3; margin-top:0;">
+      투표 미참여 인원 보정 시 아래 <strong>+ O / + △ / + X</strong> 버튼을 누르면 해당 표와 참여 인원수(+1명)가 함께 합산됩니다.
+    </p>
     <div id="team-list"></div>
   </div>
 
@@ -59,7 +92,7 @@
 
   <script type="module">
     import { db, POINTS } from './config.js';
-    import { doc, collection, onSnapshot, setDoc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, collection, onSnapshot, setDoc, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const ADMIN_PIN = "1234";
     if (sessionStorage.getItem('admin_auth') !== 'true') {
@@ -96,9 +129,22 @@
         VOTING: "투표 진행 중 (성도 화면 열림)",
         CLOSED: "투표 마감"
       };
-      const revealText = eventState.revealFinal ? " [🏆 최종 결과 공개됨]" : " [🔒 전광판 점수 숨김 모드]";
-      document.getElementById('current-status-display').innerText = 
-        `상태: ${statusMap[eventState.status] || '없음'} | 팀: ${eventState.currentTeamName || '없음'}${revealText}`;
+      const modeMap = {
+        BLIND_TOP1: "점수 비공개 (현재 1위만 표시)",
+        RANK_ONLY: "전체 순위만 공개 (점수 숨김)",
+        REVEAL_ALL: "전체 순위 및 점수 모두 공개"
+      };
+      const currentMode = eventState.displayMode || (eventState.revealFinal ? 'REVEAL_ALL' : 'BLIND_TOP1');
+
+      document.getElementById('current-status-display').innerHTML = 
+        `진행: ${statusMap[eventState.status] || '없음'} | 팀: ${eventState.currentTeamName || '없음'}<br>` +
+        `전광판: <span style="color:#fff;">${modeMap[currentMode]}</span>`;
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+      if (currentMode === 'BLIND_TOP1') document.getElementById('mode-blind').classList.add('selected');
+      if (currentMode === 'RANK_ONLY') document.getElementById('mode-rank').classList.add('selected');
+      if (currentMode === 'REVEAL_ALL') document.getElementById('mode-all').classList.add('selected');
+
       renderTeams();
     });
 
@@ -114,27 +160,47 @@
         const isCurrent = (eventState.currentTeamId === team.id);
         const counts = scores[team.id] || { O: 0, TRI: 0, X: 0 };
         const o = counts.O || 0, tri = counts.TRI || 0, x = counts.X || 0;
-        const score = (o * POINTS.O) + (tri * POINTS.TRI) + (x * POINTS.X);
+        const totalVoters = o + tri + x;
+        const totalScore = (o * POINTS.O) + (tri * POINTS.TRI) + (x * POINTS.X);
 
         const div = document.createElement('div');
         div.className = `team-item ${isCurrent ? 'active' : ''}`;
         
         div.innerHTML = `
-          <div>
-            <strong style="font-size:1.1rem; color:#ffd400;">${idx + 1}순서. ${team.name}</strong>
-            <div class="score-preview">현재 점수: ${score}점 (O:${o} / △:${tri} / X:${x} · 총 ${o+tri+x}명)</div>
+          <div class="team-top">
+            <div>
+              <strong style="font-size:1.15rem; color:#ffd400;">${idx + 1}순서. ${team.name}</strong>
+              <div class="score-preview">
+                득표: O(${o}) / △(${tri}) / X(${x}) · 총 <strong>${totalVoters}명</strong> 참여
+                → <span class="score-total">현재 ${totalScore}점</span>
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn-gray" onclick="moveOrder('${team.id}', -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button class="btn-gray" onclick="moveOrder('${team.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''}>▼</button>
+              <button class="btn-orange" onclick="changeState('PERFORMING', '${team.id}', '${team.name}')">1. 무대 시작</button>
+              <button class="btn-green" onclick="changeState('VOTING', '${team.id}', '${team.name}')">2. 투표 시작</button>
+              <button class="btn-red" onclick="changeState('CLOSED', '${team.id}', '${team.name}')">3. 투표 마감</button>
+            </div>
           </div>
-          <div class="controls">
-            <button class="btn-gray" onclick="moveOrder('${team.id}', -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
-            <button class="btn-gray" onclick="moveOrder('${team.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''}>▼</button>
-            <button class="btn-orange" onclick="changeState('PERFORMING', '${team.id}', '${team.name}')">1. 무대 시작</button>
-            <button class="btn-green" onclick="changeState('VOTING', '${team.id}', '${team.name}')">2. 투표 시작</button>
-            <button class="btn-red" onclick="changeState('CLOSED', '${team.id}', '${team.name}')">3. 투표 마감</button>
+          <div class="adjust-bar">
+            <span>➕ 표 & 인원수(+1명) 직접 추가:</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-vote-add add-o" onclick="addVoteCount('${team.id}', 'O')">+ O (${POINTS.O}점)</button>
+              <button class="btn-vote-add add-tri" onclick="addVoteCount('${team.id}', 'TRI')">+ △ (${POINTS.TRI}점)</button>
+              <button class="btn-vote-add add-x" onclick="addVoteCount('${team.id}', 'X')">+ X (${POINTS.X}점)</button>
+            </div>
           </div>
         `;
         listEl.appendChild(div);
       });
     }
+
+    window.addVoteCount = async (teamId, choice) => {
+      await setDoc(doc(db, 'scores', teamId), {
+        [choice]: increment(1)
+      }, { merge: true });
+    };
 
     window.changeState = async (status, teamId, teamName) => {
       await setDoc(doc(db, 'system', 'eventState'), {
@@ -152,9 +218,13 @@
       }, { merge: true });
     };
 
-    window.toggleFinalReveal = async (isReveal) => {
-      if (isReveal && !confirm("전광판에 모든 팀의 점수와 순위(특별상)를 공개하시겠습니까?")) return;
-      await setDoc(doc(db, 'system', 'eventState'), { revealFinal: isReveal }, { merge: true });
+    window.setDisplayMode = async (mode) => {
+      if (mode === 'RANK_ONLY' && !confirm("전광판에 1~5위 전체 순위를 정렬하여 공개할까요? (점수는 계속 숨겨집니다)")) return;
+      if (mode === 'REVEAL_ALL' && !confirm("전광판에 모든 팀의 최종 점수와 순위를 완전히 공개하시겠습니까?")) return;
+      await setDoc(doc(db, 'system', 'eventState'), {
+        displayMode: mode,
+        revealFinal: (mode === 'REVEAL_ALL')
+      }, { merge: true });
     };
 
     window.moveOrder = async (teamId, direction) => {
@@ -190,6 +260,7 @@
         status: 'READY',
         currentTeamId: '',
         currentTeamName: '',
+        displayMode: 'BLIND_TOP1',
         revealFinal: false,
         resetVersion: 1
       });
@@ -198,18 +269,19 @@
     };
 
     window.resetAllVotes = async () => {
-      if (!confirm("정말 모든 투표 점수를 0점으로 초기화하시겠습니까? (리허설 후 초기화 시에도 성도들이 본 행사에서 다시 투표할 수 있게 됩니다)")) return;
+      if (!confirm("정말 모든 투표 점수를 0점으로 초기화하시겠습니까?")) return;
       const batch = writeBatch(db);
       Object.keys(teams).forEach(id => {
         batch.set(doc(db, 'scores', id), { O: 0, TRI: 0, X: 0 });
       });
       const nextVer = (eventState.resetVersion || 1) + 1;
       batch.set(doc(db, 'system', 'eventState'), {
+        displayMode: 'BLIND_TOP1',
         revealFinal: false,
         resetVersion: nextVer
       }, { merge: true });
       await batch.commit();
-      alert("점수 및 투표 기록이 깔끔하게 초기화되었습니다.");
+      alert("점수 및 인원수가 깔끔하게 초기화되었습니다.");
     };
   </script>
 </body>
