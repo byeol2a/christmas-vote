@@ -186,7 +186,6 @@
       if (currentMode === 'RANK_ONLY') document.getElementById('mode-rank').classList.add('selected');
       if (currentMode === 'REVEAL_ALL') document.getElementById('mode-all').classList.add('selected');
 
-      // 최초 로드 시 저장된 1~5등 이름을 인풋창에 채워넣기 (입력 중 덮어쓰기 방지)
       if (!awardsLoaded) {
         const savedAwards = (Array.isArray(eventState.awardNames) && eventState.awardNames.length === 5)
           ? eventState.awardNames

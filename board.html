@@ -7,17 +7,17 @@
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
     body {
-      margin: 0; padding: 24px 40px;
+      margin: 0; padding: 20px 36px;
       background: radial-gradient(circle at center, #114b29 0%, #051c0e 100%);
       color: #fff; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .main-layout {
       display: flex; align-items: center; justify-content: center;
-      gap: 45px; width: 100%; max-width: 1350px;
+      gap: 40px; width: 100%; max-width: 1440px;
     }
     .left-panel {
-      flex: 0 0 410px; text-align: center;
+      flex: 0 0 380px; text-align: center;
       display: flex; flex-direction: column; align-items: center;
     }
     .left-panel img {
@@ -29,8 +29,8 @@
       background: linear-gradient(180deg, #ff2a2a 0%, #a80000 100%);
       border: 4px solid #ffd400;
       box-shadow: 0 6px 0 #590000, 0 12px 20px rgba(0,0,0,0.5);
-      border-radius: 16px; padding: 14px 20px;
-      font-size: 1.4rem; font-weight: 900; color: #fff;
+      border-radius: 16px; padding: 14px 18px;
+      font-size: 1.38rem; font-weight: 900; color: #fff;
       text-shadow: 0 2px 4px rgba(0,0,0,0.5);
       word-break: keep-all;
     }
@@ -38,7 +38,7 @@
       flex: 1; background: #082614;
       border: 5px solid #ffd400;
       box-shadow: 0 0 0 5px #04140a, 0 15px 40px rgba(0,0,0,0.7);
-      border-radius: 28px; padding: 24px 26px;
+      border-radius: 28px; padding: 22px 26px;
       display: flex; flex-direction: column; gap: 14px;
     }
 
@@ -108,8 +108,9 @@
     .team-row {
       background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
       border: 2px solid rgba(255, 212, 0, 0.35);
-      border-radius: 16px; padding: 14px 24px;
+      border-radius: 18px; padding: 15px 24px;
       display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
       transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .team-row.active-team {
@@ -119,28 +120,46 @@
       box-shadow: 0 0 18px rgba(255, 212, 0, 0.28);
     }
     .team-row.rank-1 {
-      background: linear-gradient(90deg, rgba(255, 212, 0, 0.34) 0%, rgba(230, 28, 28, 0.25) 100%);
-      border: 3px solid #ffd400;
+      background: linear-gradient(90deg, rgba(255, 212, 0, 0.36) 0%, rgba(230, 28, 28, 0.28) 100%);
+      border: 3.5px solid #ffd400;
       transform: scale(1.02);
-      box-shadow: 0 0 22px rgba(255, 212, 0, 0.35);
+      box-shadow: 0 0 26px rgba(255, 212, 0, 0.4);
     }
-    .left-info { display: flex; align-items: center; gap: 18px; }
+    .left-info { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .order-badge {
-      width: 48px; height: 48px; border-radius: 50%;
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
       background: #14522d; border: 2px solid #ffd400; color: #ffd400;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.45rem; font-weight: 900;
+      font-size: 1.55rem; font-weight: 900;
     }
-    .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; font-size: 1.65rem; }
-    .team-name { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.5px; }
-    .award-tag {
-      display: inline-block; margin-left: 12px; font-size: 0.98rem; font-weight: 900;
-      background: #ffd400; color: #5c0000; padding: 4px 14px; border-radius: 20px;
-      vertical-align: middle; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; font-size: 1.8rem; }
+    .team-name { font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
+    
+    /* 큼지막하게 강조된 상 이름 배지 */
+    .award-tag-big {
+      display: inline-flex; align-items: center;
+      font-size: 1.65rem; font-weight: 900; letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffe600 0%, #ffae00 100%);
+      color: #5c0000;
+      padding: 6px 20px; border-radius: 16px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.5);
     }
-    .right-info { text-align: right; }
-    .score-text { font-size: 2.2rem; font-weight: 900; color: #ffd400; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-    .detail-text { font-size: 0.98rem; color: #cde0d3; margin-top: 2px; }
+    .rank-1 .award-tag-big {
+      font-size: 1.85rem;
+      background: linear-gradient(180deg, #fff275 0%, #ffd400 100%);
+      box-shadow: 0 4px 16px rgba(255, 212, 0, 0.6);
+    }
+
+    .right-info { text-align: right; flex-shrink: 0; }
+    .score-text { font-size: 2.35rem; font-weight: 900; color: #ffd400; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.1; }
+    .rank-only-award {
+      font-size: 1.85rem; font-weight: 900; color: #ffd400;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6); line-height: 1.15;
+    }
+    .rank-1 .rank-only-award { font-size: 2.1rem; color: #fff275; }
+    .detail-text { font-size: 1rem; color: #cde0d3; margin-top: 4px; }
     .blind-status { font-size: 1.4rem; font-weight: 800; color: #ffd400; }
     .waiting-status { font-size: 1.25rem; font-weight: 700; color: #8fb39b; }
     .hidden { display: none !important; }
@@ -299,7 +318,11 @@
         row.className = `team-row ${isCurrentStage ? 'active-team' : ''} ${isRankedTop1 ? 'rank-1' : ''}`;
 
         let badgeText = isRankedMode ? `${index + 1}` : `${team.order}`;
-        let tagHtml = (isRankedMode && awardTitle.trim()) ? `<span class="award-tag">${awardTitle}</span>` : '';
+        
+        // 전체 점수 공개 모드(REVEAL_ALL)에서는 부서명 옆에 큼지막한 황금 상 이름 배지 배치
+        let tagHtml = (displayMode === 'REVEAL_ALL' && awardTitle.trim())
+          ? `<span class="award-tag-big">${awardTitle}</span>`
+          : '';
 
         let rightHtml = '';
         if (displayMode === 'REVEAL_ALL') {
@@ -308,9 +331,10 @@
             <div class="detail-text">총 ${team.totalCount}명 참여</div>
           `;
         } else if (displayMode === 'RANK_ONLY') {
+          // 전체 순위만 나열 모드(RANK_ONLY)에서는 우측 메인 영역에 상 이름을 아주 크게 표시
           rightHtml = `
-            <div class="blind-status">${index + 1}위 · ${awardTitle}</div>
-            <div class="detail-text">총 ${team.totalCount}명 참여 (점수 비공개)</div>
+            <div class="rank-only-award">${awardTitle}</div>
+            <div class="detail-text">${index + 1}위 · 총 ${team.totalCount}명 참여 (점수 비공개)</div>
           `;
         } else {
           if (team.id === currentTeamId && status === 'PERFORMING') {
@@ -327,7 +351,8 @@
         row.innerHTML = `
           <div class="left-info">
             <div class="order-badge">${badgeText}</div>
-            <div class="team-name">${team.name}${tagHtml}</div>
+            <div class="team-name">${team.name}</div>
+            ${tagHtml}
           </div>
           <div class="right-info">${rightHtml}</div>
         `;
