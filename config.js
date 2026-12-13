@@ -15,7 +15,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
-// 배점 설정
+// 배점 설정 (O: 최고에요 5점 / TRI: 좋아요 3점 / X: 귀여워요 1점)
 export const POINTS = {
   O: 5,
   TRI: 3,

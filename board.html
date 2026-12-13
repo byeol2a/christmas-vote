@@ -11,10 +11,47 @@
       background: radial-gradient(circle at center, #114b29 0%, #051c0e 100%);
       color: #fff; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: hidden;
     }
+
+    /* 실시간 투표 도착 팝업 (토스트 - 점수/선택 종류는 비밀 유지) */
+    .vote-toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -150%);
+      z-index: 9999;
+      background: linear-gradient(135deg, #d62828 0%, #7a0000 100%);
+      border: 3.5px solid #ffd400;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.8), 0 0 28px rgba(255, 212, 0, 0.85);
+      color: #fff;
+      padding: 13px 32px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .vote-toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .toast-bulb {
+      font-size: 1.85rem;
+      animation: pulseBulb 0.5s infinite alternate;
+    }
+    @keyframes pulseBulb {
+      from { transform: scale(1); filter: drop-shadow(0 0 4px #ffd400); }
+      to { transform: scale(1.25); filter: drop-shadow(0 0 16px #fff275); }
+    }
+
     .main-layout {
       display: flex; align-items: center; justify-content: center;
-      gap: 40px; width: 100%; max-width: 1440px;
+      gap: 40px; width: 100%; max-width: 1460px;
     }
     .left-panel {
       flex: 0 0 380px; text-align: center;
@@ -25,7 +62,7 @@
       filter: drop-shadow(0 12px 24px rgba(0,0,0,0.65));
     }
     .ribbon-banner {
-      margin-top: 20px; width: 100%;
+      margin-top: 18px; width: 100%;
       background: linear-gradient(180deg, #ff2a2a 0%, #a80000 100%);
       border: 4px solid #ffd400;
       box-shadow: 0 6px 0 #590000, 0 12px 20px rgba(0,0,0,0.5);
@@ -34,15 +71,182 @@
       text-shadow: 0 2px 4px rgba(0,0,0,0.5);
       word-break: keep-all;
     }
+
+    /* 현재 접속자 배지 */
+    .online-pill {
+      margin-top: 16px;
+      background: rgba(6, 31, 16, 0.9);
+      border: 2px solid rgba(255, 212, 0, 0.6);
+      border-radius: 50px;
+      padding: 9px 22px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #cde0d3;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .live-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 10px #2ecc71;
+      display: inline-block;
+      animation: blinkDot 1.4s infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* 우측 메인 전광판 프레임 */
     .board-frame {
       flex: 1; background: #082614;
       border: 5px solid #ffd400;
       box-shadow: 0 0 0 5px #04140a, 0 15px 40px rgba(0,0,0,0.7);
-      border-radius: 28px; padding: 22px 26px;
+      border-radius: 28px; padding: 24px 28px;
       display: flex; flex-direction: column; gap: 14px;
+      min-height: 540px;
+      justify-content: center;
     }
 
-    /* 상단 전용 '현재 1등' 스페셜 하이라이트 칸 */
+    /* ================= 실시간 투표 참여율(%) 게이지 + 슈가맨 100칸(1%=1칸) ================= */
+    .sugarman-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      height: 100%;
+    }
+    .sugarman-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, rgba(214, 40, 40, 0.45) 0%, rgba(255, 212, 0, 0.2) 50%, rgba(214, 40, 40, 0.45) 100%);
+      border: 3px solid #ffd400;
+      border-radius: 20px;
+      padding: 16px 26px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .sugarman-team-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sugarman-live-tag {
+      background: #ff2a2a;
+      color: #fff;
+      border: 2px solid #ffd400;
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 30px;
+      animation: blinkDot 1.1s infinite;
+    }
+    .sugarman-team-title {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    }
+    .sugarman-counter-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #051c0e;
+      border: 3px solid #ffd400;
+      padding: 10px 24px;
+      border-radius: 18px;
+      box-shadow: inset 0 0 15px rgba(255, 212, 0, 0.25);
+    }
+    .sugarman-pct-num {
+      font-size: 3.3rem;
+      font-weight: 900;
+      color: #ffd400;
+      text-shadow: 0 0 18px rgba(255, 212, 0, 0.85);
+      line-height: 1;
+    }
+    .sugarman-sub-ratio {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #cde0d3;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    /* 가로 프로그레스 바 */
+    .pct-bar-wrap {
+      width: 100%;
+      height: 22px;
+      background: #04140a;
+      border: 2.5px solid rgba(255, 212, 0, 0.65);
+      border-radius: 50px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .pct-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #ffae00 0%, #ffd400 55%, #fff59d 100%);
+      box-shadow: 0 0 15px rgba(255, 212, 0, 0.9);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 100칸 (10x10) 슈가맨 퍼센트 불빛 매트릭스 (1칸 = 1%) */
+    .sugarman-matrix {
+      width: 100%;
+      background: #04140a;
+      border: 3px solid rgba(255, 212, 0, 0.55);
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.85);
+    }
+    .s-bulb {
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #0d2b19 0%, #071a0e 100%);
+      border: 1.5px solid rgba(255, 212, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.2);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .s-bulb.lit {
+      background: radial-gradient(circle at 50% 40%, #fffbe0 0%, #ffd400 52%, #ff9500 100%);
+      border: 2px solid #fff;
+      color: #5c0000;
+      font-weight: 900;
+      box-shadow: 0 0 14px rgba(255, 212, 0, 0.85), 0 0 4px #fff;
+      transform: scale(1.04);
+      z-index: 2;
+    }
+    .s-bulb.just-lit {
+      animation: popFlash 0.65s ease-out;
+    }
+    @keyframes popFlash {
+      0% { transform: scale(0.75); filter: brightness(2.2); }
+      50% { transform: scale(1.22); filter: brightness(1.6); }
+      100% { transform: scale(1.04); filter: brightness(1); }
+    }
+
+    .sugarman-footer-msg {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffd400;
+      text-align: center;
+    }
+
+    /* ================= 일반 순위 / 현재 1등 모드 ================= */
     .top1-spotlight {
       background: linear-gradient(135deg, #ffd400 0%, #ffae00 45%, #d62828 100%);
       border: 3px solid #fff;
@@ -51,8 +255,6 @@
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 8px 25px rgba(255, 212, 0, 0.45), inset 0 0 15px rgba(255, 255, 255, 0.4);
       margin-bottom: 4px;
-      position: relative;
-      overflow: hidden;
     }
     .top1-spotlight.empty {
       background: linear-gradient(90deg, rgba(255, 212, 0, 0.16) 0%, rgba(255, 212, 0, 0.06) 100%);
@@ -74,7 +276,6 @@
       background: #6b0000; color: #ffd400;
       padding: 3px 12px; border-radius: 20px;
       display: inline-block; margin-bottom: 4px;
-      letter-spacing: 0.5px;
     }
     .top1-spotlight.empty .top1-label {
       background: rgba(255, 212, 0, 0.2); color: #ffd400;
@@ -104,7 +305,6 @@
       margin: 2px 0;
     }
 
-    /* 각 팀 행 */
     .team-row {
       background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
       border: 2px solid rgba(255, 212, 0, 0.35);
@@ -135,7 +335,6 @@
     .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; font-size: 1.8rem; }
     .team-name { font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
     
-    /* 큼지막하게 강조된 상 이름 배지 */
     .award-tag-big {
       display: inline-flex; align-items: center;
       font-size: 1.65rem; font-weight: 900; letter-spacing: -0.5px;
@@ -167,31 +366,71 @@
 </head>
 <body>
 
+  <!-- 실시간 투표 도착 팝업창 (점수 비공개 유지: 참여율 %만 표시) -->
+  <div id="vote-toast" class="vote-toast">
+    <span class="toast-bulb">🔥</span>
+    <span id="vote-toast-text">소중한 1표 도착!</span>
+  </div>
+
   <div class="main-layout">
     <div class="left-panel">
       <img src="./title.png" alt="성탄전야제 SEONGMAN 2026 FAMILY">
       <div id="live-banner" class="ribbon-banner">🎄 성탄 전야제 준비 중 🎄</div>
+      
+      <!-- 현재 실시간 접속자 수 표시 -->
+      <div class="online-pill">
+        <span class="live-dot"></span>
+        <span id="online-count-text">현재 접속자: 0명</span>
+      </div>
     </div>
 
     <div class="board-frame">
-      <!-- 상단 고정: 현재 1등 전용 스포트라이트 칸 -->
-      <div id="top1-box" class="top1-spotlight empty">
-        <div class="top1-left">
-          <div class="crown-circle">👑</div>
-          <div>
-            <div class="top1-label">현재 1등 (실시간 선두)</div>
-            <div id="top1-name" class="top1-team-name">첫 투표 결과를 기다리는 중...</div>
+      <!-- [모드 A] 실시간 참여율(%) 슈가맨 100칸(1%=1칸) 전광판 -->
+      <div id="sugarman-view" class="sugarman-stage hidden">
+        <div class="sugarman-header">
+          <div class="sugarman-team-badge">
+            <span class="sugarman-live-tag">🔥 LIVE 투표 중</span>
+            <span id="sm-team-name" class="sugarman-team-title">영아부</span>
+          </div>
+          <div class="sugarman-counter-box">
+            <span id="sm-pct-num" class="sugarman-pct-num">0%</span>
+            <div class="sugarman-sub-ratio">
+              <div>투표 참여율</div>
+              <div id="sm-people-ratio" style="color:#ffd400;">(0 / 0명 완료)</div>
+            </div>
           </div>
         </div>
-        <div class="top1-right">
-          <div id="top1-sub" class="top1-sub">점수 비공개</div>
+
+        <div class="pct-bar-wrap">
+          <div id="pct-bar-fill" class="pct-bar-fill"></div>
+        </div>
+
+        <div id="sm-matrix" class="sugarman-matrix"></div>
+
+        <div class="sugarman-footer-msg">
+          📱 1칸 = 참여율 1% · 100% 전원 참여를 향해 불빛이 켜집니다! (득점 내용은 비밀 유지)
         </div>
       </div>
 
-      <div id="top1-divider" class="divider-line"></div>
+      <!-- [모드 B] 일반 순위 / 현재 1등 화면 -->
+      <div id="normal-view" style="display:flex; flex-direction:column; gap:14px; width:100%;">
+        <div id="top1-box" class="top1-spotlight empty">
+          <div class="top1-left">
+            <div class="crown-circle">👑</div>
+            <div>
+              <div class="top1-label">현재 1등 (실시간 선두)</div>
+              <div id="top1-name" class="top1-team-name">첫 투표 결과를 기다리는 중...</div>
+            </div>
+          </div>
+          <div class="top1-right">
+            <div id="top1-sub" class="top1-sub">점수 비공개</div>
+          </div>
+        </div>
 
-      <!-- 하단: 참가 팀 목록 -->
-      <div id="board" style="display:flex; flex-direction:column; gap:12px;"></div>
+        <div id="top1-divider" class="divider-line"></div>
+
+        <div id="board" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
     </div>
   </div>
 
@@ -202,6 +441,13 @@
     let teams = {};
     let scores = {};
     let eventState = {};
+    let activeUsersData = {};
+    let onlineCount = 0;
+
+    let lastVoteTeamId = '';
+    let lastVoteCount = -1;
+    let prevPercent = 0;
+    let toastTimer = null;
 
     const DEFAULT_AWARDS = [
       "👑 은혜 대상",
@@ -210,6 +456,37 @@
       "🎶 감동 열정상",
       "🌟 축복 화목상"
     ];
+
+    function triggerVoteToast(teamName, pct, voted, denom) {
+      const toast = document.getElementById('vote-toast');
+      const textEl = document.getElementById('vote-toast-text');
+      textEl.innerText = `🔥 [${teamName}] 소중한 1표 도착! 현재 ${pct}% 투표 완료 (${voted}/${denom}명)`;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    function computeOnlineCount() {
+      const now = Date.now();
+      let cnt = 0;
+      Object.values(activeUsersData).forEach(u => {
+        if (u && u.lastSeen && (now - u.lastSeen) < 65000) {
+          cnt++;
+        }
+      });
+      onlineCount = cnt;
+      document.getElementById('online-count-text').innerText = `현재 접속자: ${onlineCount}명`;
+      renderBoard();
+    }
+
+    onSnapshot(collection(db, 'activeUsers'), (snap) => {
+      activeUsersData = {};
+      snap.forEach(d => { activeUsersData[d.id] = d.data(); });
+      computeOnlineCount();
+    });
+    setInterval(computeOnlineCount, 10000);
 
     onSnapshot(collection(db, 'teams'), (snap) => {
       teams = {};
@@ -230,11 +507,63 @@
 
     function renderBoard() {
       const banner = document.getElementById('live-banner');
+      const sugarmanView = document.getElementById('sugarman-view');
+      const normalView = document.getElementById('normal-view');
+
       const { status, currentTeamId, currentTeamName } = eventState;
       const displayMode = eventState.displayMode || (eventState.revealFinal ? 'REVEAL_ALL' : 'BLIND_TOP1');
       const awardNames = (Array.isArray(eventState.awardNames) && eventState.awardNames.length === 5)
         ? eventState.awardNames
         : DEFAULT_AWARDS;
+
+      // 1. 개별 부서 투표 중(VOTING)일 때: 참여율(%) 기반 100칸(1%=1칸) 슈가맨 불빛 모드
+      if (status === 'VOTING' && currentTeamId && displayMode === 'BLIND_TOP1') {
+        const curr = scores[currentTeamId] || {};
+        const votedCount = (curr.O || 0) + (curr.TRI || 0) + (curr.X || 0);
+        const denom = Math.max(onlineCount, votedCount, 1);
+        const pct = Math.min(100, Math.round((votedCount / denom) * 100));
+
+        let isNewVote = false;
+        if (lastVoteTeamId !== currentTeamId) {
+          lastVoteTeamId = currentTeamId;
+          lastVoteCount = votedCount;
+          prevPercent = 0;
+        } else if (votedCount > lastVoteCount) {
+          isNewVote = true;
+          lastVoteCount = votedCount;
+          triggerVoteToast(currentTeamName || '참가팀', pct, votedCount, denom);
+        }
+
+        banner.innerText = `🔥 [${currentTeamName}] ${pct}% 투표 진행 중!`;
+        sugarmanView.classList.remove('hidden');
+        normalView.classList.add('hidden');
+
+        document.getElementById('sm-team-name').innerText = currentTeamName || '';
+        document.getElementById('sm-pct-num').innerText = `${pct}%`;
+        document.getElementById('sm-people-ratio').innerText = `(${votedCount} / ${denom}명 완료)`;
+        document.getElementById('pct-bar-fill').style.width = `${pct}%`;
+
+        // 100칸(10x10) 매트릭스: 1칸 = 1% 점등
+        const matrixEl = document.getElementById('sm-matrix');
+        let cellsHtml = '';
+        for (let i = 1; i <= 100; i++) {
+          const isLit = i <= pct;
+          const justLitClass = (isNewVote && isLit && i > prevPercent) ? 'just-lit' : '';
+          cellsHtml += `<div class="s-bulb ${isLit ? 'lit' : ''} ${justLitClass}">${i}</div>`;
+        }
+        matrixEl.innerHTML = cellsHtml;
+        prevPercent = pct;
+        return;
+      }
+
+      // 2. 일반 순위 / 현재 1등 전광판 모드
+      sugarmanView.classList.add('hidden');
+      normalView.classList.remove('hidden');
+      if (status !== 'VOTING') {
+        lastVoteTeamId = '';
+        lastVoteCount = -1;
+        prevPercent = 0;
+      }
 
       if (displayMode === 'REVEAL_ALL') {
         banner.innerText = `🏆 최종 점수 및 특별상 발표! 🏆`;
@@ -242,10 +571,6 @@
         banner.innerText = `🎊 전체 순위 및 특별상 발표! 🎊`;
       } else if (status === 'PERFORMING') {
         banner.innerText = `🎵 [${currentTeamName}] 무대 진행 중!`;
-      } else if (status === 'VOTING') {
-        const curr = scores[currentTeamId] || {};
-        const totalVoters = (curr.O || 0) + (curr.TRI || 0) + (curr.X || 0);
-        banner.innerText = `🔥 [${currentTeamName}] 투표 중 (${totalVoters}명 참여)`;
       } else if (status === 'CLOSED') {
         banner.innerText = `✅ [${currentTeamName}] 투표 마감! (현재 1등 확인!)`;
       } else {
@@ -310,7 +635,7 @@
       boardEl.innerHTML = '';
 
       teamList.forEach((team, index) => {
-        const isCurrentStage = (!isRankedMode && team.id === currentTeamId && (status === 'PERFORMING' || status === 'VOTING'));
+        const isCurrentStage = (!isRankedMode && team.id === currentTeamId && status === 'PERFORMING');
         const isRankedTop1 = (isRankedMode && index === 0 && team.totalScore > 0);
         const awardTitle = awardNames[index] || `${index + 1}등`;
         
@@ -319,7 +644,6 @@
 
         let badgeText = isRankedMode ? `${index + 1}` : `${team.order}`;
         
-        // 전체 점수 공개 모드(REVEAL_ALL)에서는 부서명 옆에 큼지막한 황금 상 이름 배지 배치
         let tagHtml = (displayMode === 'REVEAL_ALL' && awardTitle.trim())
           ? `<span class="award-tag-big">${awardTitle}</span>`
           : '';
@@ -331,7 +655,6 @@
             <div class="detail-text">총 ${team.totalCount}명 참여</div>
           `;
         } else if (displayMode === 'RANK_ONLY') {
-          // 전체 순위만 나열 모드(RANK_ONLY)에서는 우측 메인 영역에 상 이름을 아주 크게 표시
           rightHtml = `
             <div class="rank-only-award">${awardTitle}</div>
             <div class="detail-text">${index + 1}위 · 총 ${team.totalCount}명 참여 (점수 비공개)</div>
@@ -339,10 +662,8 @@
         } else {
           if (team.id === currentTeamId && status === 'PERFORMING') {
             rightHtml = `<div class="blind-status">🎤 멋진 무대 진행 중!</div>`;
-          } else if (team.id === currentTeamId && status === 'VOTING') {
-            rightHtml = `<div class="blind-status">🔥 실시간 투표 중 (${team.totalCount}명 참여)</div>`;
           } else if (team.totalCount > 0) {
-            rightHtml = `<div class="blind-status">🎁 집계 완료 (${team.totalCount}명 참여)</div>`;
+            rightHtml = `<div class="blind-status">🎁 집계 완료 (총 ${team.totalCount}명 참여)</div>`;
           } else {
             rightHtml = `<div class="waiting-status">무대 대기 중</div>`;
           }

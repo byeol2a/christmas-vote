@@ -11,7 +11,11 @@
       background: #123d23; border: 2px solid #ffd400; padding: 18px;
       border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); margin-bottom: 18px;
     }
-    h2 { margin-top: 0; font-size: 1.2rem; color: #ffd400; border-bottom: 1px solid rgba(255,212,0,0.3); padding-bottom: 10px; }
+    h2 { margin-top: 0; font-size: 1.2rem; color: #ffd400; border-bottom: 1px solid rgba(255,212,0,0.3); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .online-badge {
+      background: #061f10; border: 1.5px solid #2ecc71; color: #2ecc71;
+      padding: 4px 12px; border-radius: 20px; font-size: 0.92rem; font-weight: 800;
+    }
     button {
       padding: 9px 13px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
       font-size: 0.88rem; transition: 0.12s;
@@ -72,7 +76,10 @@
 <body>
 
   <div class="box">
-    <h2>🎛️ 행사 진행 상태 및 전광판 공개 모드</h2>
+    <h2>
+      <span>🎛️ 행사 진행 상태 및 전광판 공개 모드</span>
+      <span id="admin-online-badge" class="online-badge">🟢 실시간 접속자: 0명</span>
+    </h2>
     <div id="current-status-display" class="global-status">불러오는 중...</div>
     
     <div style="margin-bottom: 12px;">
@@ -82,7 +89,7 @@
     <div style="font-size: 0.9rem; color: #a8d5ba; margin-bottom: 6px;">📺 <strong>전광판 표시 방식 선택:</strong></div>
     <div class="mode-group">
       <button id="mode-blind" class="btn-gray mode-btn" onclick="setDisplayMode('BLIND_TOP1')">
-        1️⃣ 점수 비공개 (상단 '현재 1등' 칸만 공개)
+        1️⃣ 점수 비공개 (투표 중 참여율% 100칸 불빛 / 마감 시 현재 1등)
       </button>
       <button id="mode-rank" class="btn-blue mode-btn" onclick="setDisplayMode('RANK_ONLY')">
         2️⃣ 전체 순위만 나열 (점수 숨김)
@@ -148,7 +155,27 @@
     let teams = {};
     let scores = {};
     let eventState = {};
+    let activeUsersData = {};
+    let onlineCount = 0;
     let awardsLoaded = false;
+
+    function updateOnlineBadge() {
+      const now = Date.now();
+      let cnt = 0;
+      Object.values(activeUsersData).forEach(u => {
+        if (u && u.lastSeen && (now - u.lastSeen) < 65000) cnt++;
+      });
+      onlineCount = cnt;
+      document.getElementById('admin-online-badge').innerText = `🟢 실시간 접속자: ${onlineCount}명`;
+      renderTeams();
+    }
+
+    onSnapshot(collection(db, 'activeUsers'), (snap) => {
+      activeUsersData = {};
+      snap.forEach(d => { activeUsersData[d.id] = d.data(); });
+      updateOnlineBadge();
+    });
+    setInterval(updateOnlineBadge, 10000);
 
     onSnapshot(collection(db, 'teams'), (snap) => {
       teams = {};
@@ -167,11 +194,11 @@
       const statusMap = {
         READY: "대기 중",
         PERFORMING: "무대 진행 중",
-        VOTING: "투표 진행 중 (성도 화면 열림)",
+        VOTING: "참여율(%) 불빛 투표 진행 중 (성도 화면 열림)",
         CLOSED: "투표 마감"
       };
       const modeMap = {
-        BLIND_TOP1: "점수 비공개 (상단 '현재 1등' 칸만 표시)",
+        BLIND_TOP1: "점수 비공개 (투표 중 참여율% 100칸 불빛 / 마감 시 현재 1등)",
         RANK_ONLY: "전체 순위만 공개 (점수 숨김)",
         REVEAL_ALL: "전체 순위 및 점수 모두 공개"
       };
@@ -212,6 +239,8 @@
         const counts = scores[team.id] || { O: 0, TRI: 0, X: 0 };
         const o = counts.O || 0, tri = counts.TRI || 0, x = counts.X || 0;
         const totalVoters = o + tri + x;
+        const denom = Math.max(onlineCount, totalVoters, 1);
+        const pct = totalVoters === 0 ? 0 : Math.min(100, Math.round((totalVoters / denom) * 100));
         const totalScore = (o * POINTS.O) + (tri * POINTS.TRI) + (x * POINTS.X);
 
         const div = document.createElement('div');
@@ -222,7 +251,7 @@
             <div>
               <strong style="font-size:1.15rem; color:#ffd400;">${idx + 1}순서. ${team.name}</strong>
               <div class="score-preview">
-                득표: 최고에요(${o}) / 좋아요(${tri}) / 귀여워요(${x}) · 총 <strong>${totalVoters}명</strong> 참여
+                득표: 최고에요(${o}) / 좋아요(${tri}) / 귀여워요(${x}) · 총 <strong>${totalVoters}명 (${pct}%)</strong> 참여
                 → <span class="score-total">현재 ${totalScore}점</span>
               </div>
             </div>
@@ -236,7 +265,7 @@
           </div>
           <div class="adjust-bar">
             <span>➕ 표 & 인원수(+1명) 직접 추가:</span>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn-vote-add add-o" onclick="addVoteCount('${team.id}', 'O')">+ 최고에요 (${POINTS.O}점)</button>
               <button class="btn-vote-add add-tri" onclick="addVoteCount('${team.id}', 'TRI')">+ 좋아요 (${POINTS.TRI}점)</button>
               <button class="btn-vote-add add-x" onclick="addVoteCount('${team.id}', 'X')">+ 귀여워요 (${POINTS.X}점)</button>
