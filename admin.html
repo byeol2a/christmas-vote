@@ -35,6 +35,23 @@
     .mode-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .mode-btn.selected { outline: 3px solid #fff; box-shadow: 0 0 12px rgba(255,255,255,0.5); }
 
+    .award-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .award-field {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(255,212,0,0.3);
+    }
+    .award-field label {
+      font-weight: 900; color: #ffd400; min-width: 36px; font-size: 0.92rem;
+    }
+    .award-field input {
+      flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #ffd400;
+      background: #082614; color: #fff; font-size: 0.92rem; font-weight: 700;
+    }
+
     .team-item {
       display: flex; flex-direction: column; gap: 10px;
       padding: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-bottom: 12px;
@@ -65,7 +82,7 @@
     <div style="font-size: 0.9rem; color: #a8d5ba; margin-bottom: 6px;">📺 <strong>전광판 표시 방식 선택:</strong></div>
     <div class="mode-group">
       <button id="mode-blind" class="btn-gray mode-btn" onclick="setDisplayMode('BLIND_TOP1')">
-        1️⃣ 점수 비공개 (현재 1위 왕관만 표시)
+        1️⃣ 점수 비공개 (상단 '현재 1등' 칸만 공개)
       </button>
       <button id="mode-rank" class="btn-blue mode-btn" onclick="setDisplayMode('RANK_ONLY')">
         2️⃣ 전체 순위만 나열 (점수 숨김)
@@ -74,6 +91,21 @@
         3️⃣ 전체 순위 + 최종 점수 모두 공개
       </button>
     </div>
+  </div>
+
+  <div class="box">
+    <h2>🏆 1~5등 상 이름(타이틀) 설정</h2>
+    <p style="font-size:0.86rem; color:#cde0d3; margin-top:0;">
+      전광판에서 2번(전체 순위 공개) 또는 3번(전체 점수 공개) 전환 시 각 등수 옆에 표시될 상 이름을 자유롭게 수정하세요.
+    </p>
+    <div class="award-grid">
+      <div class="award-field"><label>1등</label><input type="text" id="award-1" placeholder="예: 👑 은혜 대상"></div>
+      <div class="award-field"><label>2등</label><input type="text" id="award-2" placeholder="예: ✨ 기쁨 최우수상"></div>
+      <div class="award-field"><label>3등</label><input type="text" id="award-3" placeholder="예: 🎄 사랑 우수상"></div>
+      <div class="award-field"><label>4등</label><input type="text" id="award-4" placeholder="예: 🎶 감동 열정상"></div>
+      <div class="award-field"><label>5등</label><input type="text" id="award-5" placeholder="예: 🌟 축복 화목상"></div>
+    </div>
+    <button class="btn-gold" onclick="saveAwardNames()">💾 1~5등 이름 저장하기</button>
   </div>
 
   <div class="box">
@@ -105,9 +137,18 @@
       sessionStorage.setItem('admin_auth', 'true');
     }
 
+    const DEFAULT_AWARDS = [
+      "👑 은혜 대상",
+      "✨ 기쁨 최우수상",
+      "🎄 사랑 우수상",
+      "🎶 감동 열정상",
+      "🌟 축복 화목상"
+    ];
+
     let teams = {};
     let scores = {};
     let eventState = {};
+    let awardsLoaded = false;
 
     onSnapshot(collection(db, 'teams'), (snap) => {
       teams = {};
@@ -130,7 +171,7 @@
         CLOSED: "투표 마감"
       };
       const modeMap = {
-        BLIND_TOP1: "점수 비공개 (현재 1위만 표시)",
+        BLIND_TOP1: "점수 비공개 (상단 '현재 1등' 칸만 표시)",
         RANK_ONLY: "전체 순위만 공개 (점수 숨김)",
         REVEAL_ALL: "전체 순위 및 점수 모두 공개"
       };
@@ -144,6 +185,17 @@
       if (currentMode === 'BLIND_TOP1') document.getElementById('mode-blind').classList.add('selected');
       if (currentMode === 'RANK_ONLY') document.getElementById('mode-rank').classList.add('selected');
       if (currentMode === 'REVEAL_ALL') document.getElementById('mode-all').classList.add('selected');
+
+      // 최초 로드 시 저장된 1~5등 이름을 인풋창에 채워넣기 (입력 중 덮어쓰기 방지)
+      if (!awardsLoaded) {
+        const savedAwards = (Array.isArray(eventState.awardNames) && eventState.awardNames.length === 5)
+          ? eventState.awardNames
+          : DEFAULT_AWARDS;
+        for (let i = 0; i < 5; i++) {
+          document.getElementById(`award-${i + 1}`).value = savedAwards[i];
+        }
+        awardsLoaded = true;
+      }
 
       renderTeams();
     });
@@ -195,6 +247,20 @@
         listEl.appendChild(div);
       });
     }
+
+    window.saveAwardNames = async () => {
+      const names = [
+        document.getElementById('award-1').value.trim() || "1등",
+        document.getElementById('award-2').value.trim() || "2등",
+        document.getElementById('award-3').value.trim() || "3등",
+        document.getElementById('award-4').value.trim() || "4등",
+        document.getElementById('award-5').value.trim() || "5등"
+      ];
+      await setDoc(doc(db, 'system', 'eventState'), {
+        awardNames: names
+      }, { merge: true });
+      alert("1~5등 이름이 저장되었습니다! 전광판에 즉시 반영됩니다.");
+    };
 
     window.addVoteCount = async (teamId, choice) => {
       await setDoc(doc(db, 'scores', teamId), {
@@ -251,6 +317,13 @@
         { id: "team_4", name: "중고등부", order: 4 },
         { id: "team_5", name: "사랑부", order: 5 }
       ];
+      const currentAwards = [
+        document.getElementById('award-1').value.trim() || DEFAULT_AWARDS[0],
+        document.getElementById('award-2').value.trim() || DEFAULT_AWARDS[1],
+        document.getElementById('award-3').value.trim() || DEFAULT_AWARDS[2],
+        document.getElementById('award-4').value.trim() || DEFAULT_AWARDS[3],
+        document.getElementById('award-5').value.trim() || DEFAULT_AWARDS[4]
+      ];
       const batch = writeBatch(db);
       defaultTeams.forEach(t => {
         batch.set(doc(db, 'teams', t.id), { name: t.name, order: t.order });
@@ -262,6 +335,7 @@
         currentTeamName: '',
         displayMode: 'BLIND_TOP1',
         revealFinal: false,
+        awardNames: currentAwards,
         resetVersion: 1
       });
       await batch.commit();
