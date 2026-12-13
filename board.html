@@ -731,9 +731,8 @@
         if (top1Teams.length > 0) {
           top1Box.classList.remove('empty');
           const names = top1Teams.map(t => t.name).join(' · ');
-          const votersSum = top1Teams.map(t => `${t.totalCount}명 참여`).join(' / ');
           top1NameEl.innerText = top1Teams.length > 1 ? `[공동 1등] ${names}` : names;
-          top1SubEl.innerText = `🔥 ${votersSum} (점수 비공개)`;
+          top1SubEl.innerText = `🔥 점수 비공개`;
         } else {
           top1Box.classList.add('empty');
           top1NameEl.innerText = "첫 무대 투표 마감 후 공개됩니다";
@@ -753,33 +752,39 @@
       teamList.forEach((team, index) => {
         const isCurrentStage = (!isRankedMode && team.id === currentTeamId && status === 'PERFORMING');
         const isRankedTop1 = (isRankedMode && index === 0 && team.totalScore > 0);
-        const awardTitle = awardNames[index] || `${index + 1}등`;
+        const rawAward = (typeof awardNames[index] === 'string') ? awardNames[index].trim() : '';
         
         const row = document.createElement('div');
         row.className = `team-row ${isCurrentStage ? 'active-team' : ''} ${isRankedTop1 ? 'rank-1' : ''}`;
 
         let badgeText = isRankedMode ? `${index + 1}` : `${team.order}`;
         
-        let tagHtml = (displayMode === 'REVEAL_ALL' && awardTitle.trim())
-          ? `<span class="award-tag-big">${awardTitle}</span>`
+        let tagHtml = (displayMode === 'REVEAL_ALL' && rawAward.length > 0)
+          ? `<span class="award-tag-big">${rawAward}</span>`
           : '';
 
         let rightHtml = '';
         if (displayMode === 'REVEAL_ALL') {
           rightHtml = `
             <div class="score-text">${team.totalScore} 점</div>
-            <div class="detail-text">총 ${team.totalCount}명 참여</div>
           `;
         } else if (displayMode === 'RANK_ONLY') {
-          rightHtml = `
-            <div class="rank-only-award">${awardTitle}</div>
-            <div class="detail-text">${index + 1}위 · 총 ${team.totalCount}명 참여 (점수 비공개)</div>
-          `;
+          if (rawAward.length > 0) {
+            rightHtml = `
+              <div class="rank-only-award">${rawAward}</div>
+              <div class="detail-text">${index + 1}위 (점수 비공개)</div>
+            `;
+          } else {
+            rightHtml = `
+              <div class="rank-only-award">${index + 1}위</div>
+              <div class="detail-text">점수 비공개</div>
+            `;
+          }
         } else {
           if (team.id === currentTeamId && status === 'PERFORMING') {
             rightHtml = `<div class="blind-status">🎤 멋진 무대 진행 중!</div>`;
           } else if (team.totalCount > 0) {
-            rightHtml = `<div class="blind-status">🎁 집계 완료 (${team.totalCount}명)</div>`;
+            rightHtml = `<div class="blind-status">🎁 집계 완료</div>`;
           } else {
             rightHtml = `<div class="waiting-status">무대 대기 중</div>`;
           }

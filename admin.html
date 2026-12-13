@@ -112,14 +112,14 @@
   <div class="box">
     <h2>🏆 1~5등 상 이름(타이틀) 설정</h2>
     <p style="font-size:0.86rem; color:#cde0d3; margin-top:0; word-break:keep-all;">
-      전광판에서 2번(전체 순위 공개) 또는 3번(전체 점수 공개) 전환 시 각 등수 옆에 표시될 상 이름을 자유롭게 수정하세요.
+      입력한 등수만 전광판에 상 배지가 표시됩니다. 상을 주지 않을 등수는 <strong>빈칸</strong>으로 비워두고 저장하세요.
     </p>
     <div class="award-grid">
-      <div class="award-field"><label>1등</label><input type="text" id="award-1" placeholder="예: 👑 은혜 대상"></div>
-      <div class="award-field"><label>2등</label><input type="text" id="award-2" placeholder="예: ✨ 기쁨 최우수상"></div>
-      <div class="award-field"><label>3등</label><input type="text" id="award-3" placeholder="예: 🎄 사랑 우수상"></div>
-      <div class="award-field"><label>4등</label><input type="text" id="award-4" placeholder="예: 🎶 감동 열정상"></div>
-      <div class="award-field"><label>5등</label><input type="text" id="award-5" placeholder="예: 🌟 축복 화목상"></div>
+      <div class="award-field"><label>1등</label><input type="text" id="award-1" placeholder="예: 👑 은혜 대상 (미시상 시 빈칸)"></div>
+      <div class="award-field"><label>2등</label><input type="text" id="award-2" placeholder="예: ✨ 기쁨 최우수상 (미시상 시 빈칸)"></div>
+      <div class="award-field"><label>3등</label><input type="text" id="award-3" placeholder="예: 🎄 사랑 우수상 (미시상 시 빈칸)"></div>
+      <div class="award-field"><label>4등</label><input type="text" id="award-4" placeholder="빈칸 시 상 배지 숨김"></div>
+      <div class="award-field"><label>5등</label><input type="text" id="award-5" placeholder="빈칸 시 상 배지 숨김"></div>
     </div>
     <button class="btn-gold" onclick="saveAwardNames()">💾 1~5등 이름 저장하기</button>
   </div>
@@ -144,7 +144,7 @@
     import { db, POINTS } from './config.js';
     import { doc, collection, onSnapshot, setDoc, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    const ADMIN_PIN = "1234";
+    const ADMIN_PIN = "1004";
     if (sessionStorage.getItem('admin_auth') !== 'true') {
       const input = prompt("관리자 비밀번호를 입력하세요:");
       if (input !== ADMIN_PIN) {
@@ -229,7 +229,7 @@
           ? eventState.awardNames
           : DEFAULT_AWARDS;
         for (let i = 0; i < 5; i++) {
-          document.getElementById(`award-${i + 1}`).value = savedAwards[i];
+          document.getElementById(`award-${i + 1}`).value = savedAwards[i] || '';
         }
         awardsLoaded = true;
       }
@@ -289,16 +289,16 @@
 
     window.saveAwardNames = async () => {
       const names = [
-        document.getElementById('award-1').value.trim() || "1등",
-        document.getElementById('award-2').value.trim() || "2등",
-        document.getElementById('award-3').value.trim() || "3등",
-        document.getElementById('award-4').value.trim() || "4등",
-        document.getElementById('award-5').value.trim() || "5등"
+        document.getElementById('award-1').value.trim(),
+        document.getElementById('award-2').value.trim(),
+        document.getElementById('award-3').value.trim(),
+        document.getElementById('award-4').value.trim(),
+        document.getElementById('award-5').value.trim()
       ];
       await setDoc(doc(db, 'system', 'eventState'), {
         awardNames: names
       }, { merge: true });
-      alert("1~5등 이름이 저장되었습니다! 전광판에 즉시 반영됩니다.");
+      alert("상 이름이 저장되었습니다! 입력한 등수만 전광판에 표시됩니다.");
     };
 
     window.addVoteCount = async (teamId, choice) => {
@@ -357,11 +357,11 @@
         { id: "team_5", name: "사랑부", order: 5 }
       ];
       const currentAwards = [
-        document.getElementById('award-1').value.trim() || DEFAULT_AWARDS[0],
-        document.getElementById('award-2').value.trim() || DEFAULT_AWARDS[1],
-        document.getElementById('award-3').value.trim() || DEFAULT_AWARDS[2],
-        document.getElementById('award-4').value.trim() || DEFAULT_AWARDS[3],
-        document.getElementById('award-5').value.trim() || DEFAULT_AWARDS[4]
+        document.getElementById('award-1').value.trim(),
+        document.getElementById('award-2').value.trim(),
+        document.getElementById('award-3').value.trim(),
+        document.getElementById('award-4').value.trim(),
+        document.getElementById('award-5').value.trim()
       ];
       const batch = writeBatch(db);
       defaultTeams.forEach(t => {
