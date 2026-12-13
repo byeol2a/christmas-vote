@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>성탄전야제 투표 관리자</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Pretendard', sans-serif; }
+    body { margin: 0; padding: 20px; background: #0b2917; color: #fff; max-width: 740px; margin: 0 auto; }
+    .box {
+      background: #123d23; border: 2px solid #ffd400; padding: 20px;
+      border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); margin-bottom: 20px;
+    }
+    h2 { margin-top: 0; font-size: 1.25rem; color: #ffd400; border-bottom: 1px solid rgba(255,212,0,0.3); padding-bottom: 10px; }
+    button {
+      padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+      font-size: 0.9rem; transition: 0.15s;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-gold { background: #ffd400; color: #4a0000; }
+    .btn-green { background: #27ae60; color: #fff; }
+    .btn-orange { background: #e67e22; color: #fff; }
+    .btn-red { background: #d62828; color: #fff; }
+    .btn-gray { background: #4a6b56; color: #fff; }
+    .team-item {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-bottom: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+    .team-item.active { border: 2px solid #ffd400; background: rgba(214, 40, 40, 0.25); }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .global-status { font-size: 1.1rem; font-weight: bold; color: #ffd400; margin-bottom: 14px; }
+    .score-preview { font-size: 0.85rem; color: #a8d5ba; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>🎛️ 현재 행사 진행 상태</h2>
+    <div id="current-status-display" class="global-status">불러오는 중...</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-gray" onclick="setGlobalReady()">전체 대기 화면으로 전환 (READY)</button>
+      <button class="btn-gold" onclick="toggleFinalReveal(true)">🏆 최종 결과 및 순위 공개 (전광판 오픈)</button>
+      <button class="btn-gray" onclick="toggleFinalReveal(false)">🔒 전광판 점수 다시 숨기기</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>📋 참가 팀 순서 및 무대/투표 제어</h2>
+    <p style="font-size:0.88rem; color:#cde0d3;">▲/▼ 버튼으로 무대 순서를 변경할 수 있습니다. (관리자 화면에서는 실시간 점수가 보입니다)</p>
+    <div id="team-list"></div>
+  </div>
+
+  <div class="box">
+    <h2>⚙️ 초기 설정 및 데이터 관리</h2>
+    <button class="btn-green" onclick="initDefaultTeams()">기본 5개 팀 생성 (영아/유치/아동/중고등/사랑)</button>
+    <button class="btn-red" onclick="resetAllVotes()" style="margin-left:8px;">전체 투표수 초기화</button>
+  </div>
+
+  <script type="module">
+    import { db, POINTS } from './config.js';
+    import { doc, collection, onSnapshot, setDoc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const ADMIN_PIN = "1234";
+    if (sessionStorage.getItem('admin_auth') !== 'true') {
+      const input = prompt("관리자 비밀번호를 입력하세요:");
+      if (input !== ADMIN_PIN) {
+        alert("비밀번호가 틀렸습니다.");
+        document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>접근 권한이 없습니다.</h2>";
+        throw new Error("Unauthorized");
+      }
+      sessionStorage.setItem('admin_auth', 'true');
+    }
+
+    let teams = {};
+    let scores = {};
+    let eventState = {};
+
+    onSnapshot(collection(db, 'teams'), (snap) => {
+      teams = {};
+      snap.forEach(d => { teams[d.id] = d.data(); });
+      renderTeams();
+    });
+
+    onSnapshot(collection(db, 'scores'), (snap) => {
+      scores = {};
+      snap.forEach(d => { scores[d.id] = d.data(); });
+      renderTeams();
+    });
+
+    onSnapshot(doc(db, 'system', 'eventState'), (snap) => {
+      eventState = snap.exists() ? snap.data() : {};
+      const statusMap = {
+        READY: "대기 중",
+        PERFORMING: "무대 진행 중",
+        VOTING: "투표 진행 중 (성도 화면 열림)",
+        CLOSED: "투표 마감"
+      };
+      const revealText = eventState.revealFinal ? " [🏆 최종 결과 공개됨]" : " [🔒 전광판 점수 숨김 모드]";
+      document.getElementById('current-status-display').innerText = 
+        `상태: ${statusMap[eventState.status] || '없음'} | 팀: ${eventState.currentTeamName || '없음'}${revealText}`;
+      renderTeams();
+    });
+
+    function renderTeams() {
+      const listEl = document.getElementById('team-list');
+      listEl.innerHTML = '';
+
+      const sorted = Object.entries(teams)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.order - b.order);
+
+      sorted.forEach((team, idx) => {
+        const isCurrent = (eventState.currentTeamId === team.id);
+        const counts = scores[team.id] || { O: 0, TRI: 0, X: 0 };
+        const o = counts.O || 0, tri = counts.TRI || 0, x = counts.X || 0;
+        const score = (o * POINTS.O) + (tri * POINTS.TRI) + (x * POINTS.X);
+
+        const div = document.createElement('div');
+        div.className = `team-item ${isCurrent ? 'active' : ''}`;
+        
+        div.innerHTML = `
+          <div>
+            <strong style="font-size:1.1rem; color:#ffd400;">${idx + 1}순서. ${team.name}</strong>
+            <div class="score-preview">현재 점수: ${score}점 (O:${o} / △:${tri} / X:${x} · 총 ${o+tri+x}명)</div>
+          </div>
+          <div class="controls">
+            <button class="btn-gray" onclick="moveOrder('${team.id}', -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button class="btn-gray" onclick="moveOrder('${team.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''}>▼</button>
+            <button class="btn-orange" onclick="changeState('PERFORMING', '${team.id}', '${team.name}')">1. 무대 시작</button>
+            <button class="btn-green" onclick="changeState('VOTING', '${team.id}', '${team.name}')">2. 투표 시작</button>
+            <button class="btn-red" onclick="changeState('CLOSED', '${team.id}', '${team.name}')">3. 투표 마감</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    window.changeState = async (status, teamId, teamName) => {
+      await setDoc(doc(db, 'system', 'eventState'), {
+        status,
+        currentTeamId: teamId,
+        currentTeamName: teamName
+      }, { merge: true });
+    };
+
+    window.setGlobalReady = async () => {
+      await setDoc(doc(db, 'system', 'eventState'), {
+        status: 'READY',
+        currentTeamId: '',
+        currentTeamName: ''
+      }, { merge: true });
+    };
+
+    window.toggleFinalReveal = async (isReveal) => {
+      if (isReveal && !confirm("전광판에 모든 팀의 점수와 순위(특별상)를 공개하시겠습니까?")) return;
+      await setDoc(doc(db, 'system', 'eventState'), { revealFinal: isReveal }, { merge: true });
+    };
+
+    window.moveOrder = async (teamId, direction) => {
+      const sorted = Object.entries(teams)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.order - b.order);
+      
+      const idx = sorted.findIndex(t => t.id === teamId);
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= sorted.length) return;
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'teams', sorted[idx].id), { order: sorted[targetIdx].order });
+      batch.update(doc(db, 'teams', sorted[targetIdx].id), { order: sorted[idx].order });
+      await batch.commit();
+    };
+
+    window.initDefaultTeams = async () => {
+      if (!confirm("기존 팀 목록을 덮어쓰고 기본 5개 팀을 생성할까요?")) return;
+      const defaultTeams = [
+        { id: "team_1", name: "영아부", order: 1 },
+        { id: "team_2", name: "유치부", order: 2 },
+        { id: "team_3", name: "아동부", order: 3 },
+        { id: "team_4", name: "중고등부", order: 4 },
+        { id: "team_5", name: "사랑부", order: 5 }
+      ];
+      const batch = writeBatch(db);
+      defaultTeams.forEach(t => {
+        batch.set(doc(db, 'teams', t.id), { name: t.name, order: t.order });
+        batch.set(doc(db, 'scores', t.id), { O: 0, TRI: 0, X: 0 });
+      });
+      batch.set(doc(db, 'system', 'eventState'), {
+        status: 'READY',
+        currentTeamId: '',
+        currentTeamName: '',
+        revealFinal: false,
+        resetVersion: 1
+      });
+      await batch.commit();
+      alert("기본 5개 팀이 생성되었습니다!");
+    };
+
+    window.resetAllVotes = async () => {
+      if (!confirm("정말 모든 투표 점수를 0점으로 초기화하시겠습니까? (리허설 후 초기화 시에도 성도들이 본 행사에서 다시 투표할 수 있게 됩니다)")) return;
+      const batch = writeBatch(db);
+      Object.keys(teams).forEach(id => {
+        batch.set(doc(db, 'scores', id), { O: 0, TRI: 0, X: 0 });
+      });
+      const nextVer = (eventState.resetVersion || 1) + 1;
+      batch.set(doc(db, 'system', 'eventState'), {
+        revealFinal: false,
+        resetVersion: nextVer
+      }, { merge: true });
+      await batch.commit();
+      alert("점수 및 투표 기록이 깔끔하게 초기화되었습니다.");
+    };
+  </script>
+</body>
+</html>

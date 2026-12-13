@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>성탄전야제 SEONGMAN 2026 FAMILY - 실시간 전광판</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 24px 40px;
+      background: radial-gradient(circle at center, #114b29 0%, #051c0e 100%);
+      color: #fff; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .main-layout {
+      display: flex; align-items: center; justify-content: center;
+      gap: 45px; width: 100%; max-width: 1350px;
+    }
+    .left-panel {
+      flex: 0 0 420px; text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .left-panel img {
+      width: 100%; height: auto;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.65));
+    }
+    .ribbon-banner {
+      margin-top: 20px; width: 100%;
+      background: linear-gradient(180deg, #ff2a2a 0%, #a80000 100%);
+      border: 4px solid #ffd400;
+      box-shadow: 0 6px 0 #590000, 0 12px 20px rgba(0,0,0,0.5);
+      border-radius: 16px; padding: 14px 20px;
+      font-size: 1.45rem; font-weight: 900; color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      word-break: keep-all;
+    }
+    .board-frame {
+      flex: 1; background: #082614;
+      border: 5px solid #ffd400;
+      box-shadow: 0 0 0 5px #04140a, 0 15px 40px rgba(0,0,0,0.7);
+      border-radius: 28px; padding: 26px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .team-row {
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+      border: 2px solid rgba(255, 212, 0, 0.35);
+      border-radius: 18px; padding: 16px 26px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .team-row.active-team {
+      border: 3px solid #ffd400;
+      background: linear-gradient(90deg, rgba(230, 28, 28, 0.35) 0%, rgba(255, 212, 0, 0.15) 100%);
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(255, 212, 0, 0.3);
+    }
+    .team-row.rank-1 {
+      background: linear-gradient(90deg, rgba(255, 212, 0, 0.32) 0%, rgba(230, 28, 28, 0.25) 100%);
+      border: 3px solid #ffd400;
+      transform: scale(1.03);
+    }
+    .left-info { display: flex; align-items: center; gap: 20px; }
+    .order-badge {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: #14522d; border: 2px solid #ffd400; color: #ffd400;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 900;
+    }
+    .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; }
+    .team-name { font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
+    .award-tag {
+      display: inline-block; margin-left: 10px; font-size: 1rem; font-weight: 800;
+      background: #ffd400; color: #5c0000; padding: 4px 12px; border-radius: 20px;
+      vertical-align: middle;
+    }
+    .right-info { text-align: right; }
+    .score-text { font-size: 2.3rem; font-weight: 900; color: #ffd400; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .detail-text { font-size: 1rem; color: #cde0d3; margin-top: 2px; }
+    .blind-status { font-size: 1.5rem; font-weight: 800; color: #ffd400; }
+    .waiting-status { font-size: 1.3rem; font-weight: 700; color: #8fb39b; }
+  </style>
+</head>
+<body>
+
+  <div class="main-layout">
+    <div class="left-panel">
+      <img src="./title.png" alt="성탄전야제 SEONGMAN 2026 FAMILY">
+      <div id="live-banner" class="ribbon-banner">🎄 성탄 전야제 준비 중 🎄</div>
+    </div>
+    <div id="board" class="board-frame"></div>
+  </div>
+
+  <script type="module">
+    import { db, POINTS } from './config.js';
+    import { doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    let teams = {};
+    let scores = {};
+    let eventState = {};
+
+    const AWARD_NAMES = [
+      "👑 은혜 대상",
+      "✨ 기쁨 최우수상",
+      "🎄 사랑 우수상",
+      "🎶 감동 열정상",
+      "🌟 축복 화목상"
+    ];
+
+    onSnapshot(collection(db, 'teams'), (snap) => {
+      teams = {};
+      snap.forEach(d => { teams[d.id] = d.data(); });
+      renderBoard();
+    });
+
+    onSnapshot(collection(db, 'scores'), (snap) => {
+      scores = {};
+      snap.forEach(d => { scores[d.id] = d.data(); });
+      renderBoard();
+    });
+
+    onSnapshot(doc(db, 'system', 'eventState'), (snap) => {
+      eventState = snap.exists() ? snap.data() : {};
+      renderBoard();
+    });
+
+    function renderBoard() {
+      const banner = document.getElementById('live-banner');
+      const { status, currentTeamId, currentTeamName, revealFinal } = eventState;
+
+      if (revealFinal) {
+        banner.innerText = `🏆 최종 결과 및 특별상 발표! 🏆`;
+      } else if (status === 'PERFORMING') {
+        banner.innerText = `🎵 [${currentTeamName}] 무대 진행 중!`;
+      } else if (status === 'VOTING') {
+        const curr = scores[currentTeamId] || {};
+        const totalVoters = (curr.O || 0) + (curr.TRI || 0) + (curr.X || 0);
+        banner.innerText = `🔥 [${currentTeamName}] 투표 중 (${totalVoters}명 참여)`;
+      } else if (status === 'CLOSED') {
+        banner.innerText = `✅ [${currentTeamName}] 투표 마감! (점수 비밀 유지 중)`;
+      } else {
+        banner.innerText = `🎄 THANK YOU FOR YOU 🎄`;
+      }
+
+      let teamList = Object.entries(teams).map(([id, info]) => {
+        const counts = scores[id] || { O: 0, TRI: 0, X: 0 };
+        const o = counts.O || 0;
+        const tri = counts.TRI || 0;
+        const x = counts.X || 0;
+        const totalScore = (o * POINTS.O) + (tri * POINTS.TRI) + (x * POINTS.X);
+        const totalCount = o + tri + x;
+        return { id, name: info.name, order: info.order, o, tri, x, totalScore, totalCount };
+      });
+
+      if (revealFinal) {
+        teamList.sort((a, b) => b.totalScore - a.totalScore || a.order - b.order);
+      } else {
+        teamList.sort((a, b) => a.order - b.order);
+      }
+
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      teamList.forEach((team, index) => {
+        const isCurrent = (!revealFinal && team.id === currentTeamId && (status === 'PERFORMING' || status === 'VOTING'));
+        const isRank1 = (revealFinal && index === 0 && team.totalScore > 0);
+        
+        const row = document.createElement('div');
+        row.className = `team-row ${isCurrent ? 'active-team' : ''} ${isRank1 ? 'rank-1' : ''}`;
+
+        let badgeText = revealFinal ? `${index + 1}` : `${team.order}`;
+        let awardHtml = revealFinal ? `<span class="award-tag">${AWARD_NAMES[index] || '축복상'}</span>` : '';
+        let rightHtml = '';
+
+        if (revealFinal) {
+          rightHtml = `
+            <div class="score-text">${team.totalScore} 점</div>
+            <div class="detail-text">O ${team.o}표 · △ ${team.tri}표 · X ${team.x}표 (총 ${team.totalCount}명)</div>
+          `;
+        } else {
+          if (team.id === currentTeamId && status === 'PERFORMING') {
+            rightHtml = `<div class="blind-status">🎤 멋진 무대 진행 중!</div>`;
+          } else if (team.id === currentTeamId && status === 'VOTING') {
+            rightHtml = `<div class="blind-status">🔥 실시간 투표 중 (${team.totalCount}명 참여)</div>`;
+          } else if (team.totalCount > 0) {
+            rightHtml = `<div class="blind-status">🎁 집계 완료 (총 ${team.totalCount}명 참여!)</div>`;
+          } else {
+            rightHtml = `<div class="waiting-status">무대 대기 중</div>`;
+          }
+        }
+
+        row.innerHTML = `
+          <div class="left-info">
+            <div class="order-badge">${badgeText}</div>
+            <div class="team-name">${team.name}${awardHtml}</div>
+          </div>
+          <div class="right-info">${rightHtml}</div>
+        `;
+        boardEl.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
