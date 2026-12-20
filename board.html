@@ -342,10 +342,11 @@
 
     .team-row {
       background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
-      border: 2px solid rgba(255, 212, 0, 0.35);
-      border-radius: 18px; padding: 14px 22px;
+      border: 2.5px solid rgba(255, 212, 0, 0.42);
+      border-radius: 22px; padding: 24px 28px;
+      min-height: 92px;
       display: flex; align-items: center; justify-content: space-between;
-      gap: 14px;
+      gap: 18px;
       transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .team-row.active-team {
@@ -365,14 +366,14 @@
       min-width: 0; flex: 1;
     }
     .order-badge {
-      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-      background: #14522d; border: 2px solid #ffd400; color: #ffd400;
+      width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
+      background: #14522d; border: 2.5px solid #ffd400; color: #ffd400;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.45rem; font-weight: 900;
+      font-size: 1.7rem; font-weight: 900;
     }
     .rank-1 .order-badge { background: #ffd400; color: #8a0000; border-color: #fff; font-size: 1.7rem; }
     .team-name {
-      font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+      font-size: clamp(1.75rem, 2.6vw, 2.35rem);
       font-weight: 900; letter-spacing: -0.5px;
       white-space: nowrap;
       word-break: keep-all;
@@ -618,7 +619,7 @@
   <div class="main-layout">
     <div class="left-panel">
       <img src="./title.png" alt="성탄전야제 SEONGMAN 2026 FAMILY">
-      <div id="live-banner" class="ribbon-banner">🎄 THANK YOU FOR YOU 🎄</div>
+      <div id="live-banner" class="ribbon-banner">✨ 성탄의 별을 밝혀라 ✨</div>
       
       <!-- 현재 실시간 접속자 수 표시 -->
       <div class="online-pill">
@@ -666,7 +667,7 @@
 
         <div id="top1-divider" class="divider-line"></div>
 
-        <div id="board" style="display:flex; flex-direction:column; gap:11px;"></div>
+        <div id="board" style="display:flex; flex-direction:column; gap:16px;"></div>
       </div>
     </div>
   </div>
@@ -798,11 +799,11 @@
     let animTimer = null;
 
     const DEFAULT_AWARDS = [
-      "👑 은혜 대상",
-      "✨ 기쁨 최우수상",
-      "🎄 사랑 우수상",
-      "🎶 감동 열정상",
-      "🌟 축복 화목상"
+      "🏆 감사 충만!",
+      "💖 감사 뭉클!",
+      "👏 감사 가득!",
+      "✨ 감사 반짝!",
+      "🌱 감사 새싹!"
     ];
 
     // 100칸 불빛 DOM 1회 생성
@@ -966,15 +967,15 @@
       }
 
       if (displayMode === 'REVEAL_ALL') {
-        banner.innerText = `🏆 최종 점수 및 특별상 발표! 🏆`;
+        banner.innerText = `✨ 성탄의 별을 밝혀라 ✨`;
       } else if (displayMode === 'RANK_ONLY') {
-        banner.innerText = `🎊 전체 순위 및 특별상 발표! 🎊`;
+        banner.innerText = `✨ 성탄의 별을 밝혀라 ✨`;
       } else if (status === 'PERFORMING') {
         banner.innerText = `🎵 [${currentTeamName}] 무대 진행 중!`;
       } else if (status === 'CLOSED') {
-        banner.innerText = `✅ [${currentTeamName}] 투표 마감!`;
+        banner.innerText = `✨ 성탄의 별을 밝혀라 ✨`;
       } else {
-        banner.innerText = `🎄 THANK YOU FOR YOU 🎄`;
+        banner.innerText = `✨ 성탄의 별을 밝혀라 ✨`;
       }
 
       let teamList = Object.entries(teams).map(([id, info]) => {
@@ -1005,12 +1006,9 @@
       const top1NameEl = document.getElementById('top1-name');
       const top1SubEl = document.getElementById('top1-sub');
 
-      if (isRankedMode) {
-        top1Box.classList.add('hidden');
-        top1Divider.classList.add('hidden');
-      } else {
-        top1Box.classList.remove('hidden');
-        top1Divider.classList.remove('hidden');
+      top1Box.classList.add('hidden');
+      top1Divider.classList.add('hidden');
+      if (false) {
 
         if (top1Teams.length > 0) {
           top1Box.classList.remove('empty');
@@ -1041,7 +1039,7 @@
         const row = document.createElement('div');
         row.className = `team-row ${isCurrentStage ? 'active-team' : ''} ${isRankedTop1 ? 'rank-1' : ''}`;
 
-        let badgeText = isRankedMode ? `${index + 1}` : `${team.order}`;
+        let badgeText = `${team.order}`;
         
         let tagHtml = (displayMode === 'REVEAL_ALL' && rawAward.length > 0)
           ? `<span class="award-tag-big">${rawAward}</span>`
@@ -1056,11 +1054,9 @@
           if (rawAward.length > 0) {
             rightHtml = `
               <div class="rank-only-award">${rawAward}</div>
-              <div class="detail-text">${index + 1}위 (점수 비공개)</div>
             `;
           } else {
             rightHtml = `
-              <div class="rank-only-award">${index + 1}위</div>
               <div class="detail-text">점수 비공개</div>
             `;
           }
